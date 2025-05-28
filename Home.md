@@ -8,19 +8,20 @@ This documentation is for plugin developers and assumes you are comfortable with
 
 ## Index
 
-1. [Getting Started & Plugin Overview](Getting-Started-and-Overview.md)
-2. [FXItems Registry System: Deep Dive](Registry-System-Deep-Dive.md)
-3. [Creating Custom Items (Full Guide)](Creating-Custom-Items.md)
-4. [Creating Custom Foods (Complete Example)](Creating-Custom-Foods.md)
-5. [Creating Custom Commands (Step-by-Step)](Creating-Custom-Commands.md)
-6. [Creating Custom Events & Behaviors](Creating-Custom-Events-and-Behaviors.md)
-7. [Utility: CooldownUtils (Every Function & Example)](Utility-CooldownUtils.md)
-8. [Utility: CustomItemUtils & EffectUtils](Utility-CustomItemUtils-and-EffectUtils.md)
-9. [Utility: ManaUtils, OneTimeCraftUtils, TeleportUtils](Utility-ManaUtils-OneTimeCraftUtils-TeleportUtils.md)
-10. [Utility: EntitySizeUtils & ProjectileUtils](Utility-EntitySizeUtils-and-ProjectileUtils.md)
-11. [FXItems API (com.noctify.API) & Making Addons](FXItems-API-and-Addons.md)
-12. [Advanced Techniques, Gotchas & FAQ](Advanced-Techniques-and-FAQ.md)
+**A** | [Getting Started & Plugin Overview](Getting-Started-&-Plugin-Overview.md)  
+**B** | [The Registry System: Items, Foods, Commands, Events](The-Registry-System.md)  
+**C** | [Creating Custom Items](Creating-Custom-Items.md)  
+**D** | [Creating Custom Foods](Creating-Custom-Foods.md)  
+**E** | [Advanced: Custom Effects in FXItems](Advanced-Custom-Effects.md)  
+**F** | [Creating Custom Commands](Creating-Custom-Commands.md)  
+**G** | [Creating Custom Events & Behaviors](Creating-Custom-Events-&-Listeners.md)  
+**H** | [Utility: CooldownUtils (Every Function & Example)](Utility-Classes-CooldownUtils.md)  
+**I** | [Utility: CustomItemUtils & EffectUtils](Utility-Classes-CustomItemUtils-&-EffectUtils.md)  
+**J** | [Utility: ManaUtils, OneTimeCraftUtils, TeleportUtils](Utility-Classes-ManaUtils-OneTimeCraftUtils-TeleportUtils.md)  
+**K** | [Utility: EntitySizeUtils & ProjectileUtils](Utility-Classes-EntitySizeUtils-ProjectileUtils.md)  
+**L** | [FXItems API (com.noctify.API) & Making Addons](FXItems-API-&-Addons.md)  
+**M** | [Advanced Techniques, Gotchas & FAQ](Advanced-Techniques-FAQ-and-Troubleshooting.md)
 
 ---
 
-> Start at [Getting Started & Plugin Overview](Getting-Started-and-Overview.md)
+> Start at [A | Getting Started & Plugin Overview](Getting-Started-&-Plugin-Overview.md)
