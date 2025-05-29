@@ -1,4 +1,4 @@
-# H | Utility: CooldownUtils (Every Function & Example)
+# Utility: CooldownUtils (Every Function & Example)
 
 `CooldownUtils` helps you manage ability cooldowns for players. Every function is documented with usage and examples.
 
