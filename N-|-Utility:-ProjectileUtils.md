@@ -1,4 +1,4 @@
-# K | Utility: ProjectileUtils
+# N | Utility: ProjectileUtils
 
 `ProjectileUtils` lets you create advanced projectiles with custom behavior, effects, and even custom models (with ModelEngine).
 
