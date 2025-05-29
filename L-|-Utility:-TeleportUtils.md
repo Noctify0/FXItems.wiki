@@ -1,4 +1,4 @@
-# L | Utility: TeleportUtils
+# Utility: TeleportUtils
 
 `TeleportUtils` enables advanced teleportation: delays, safety, particles, and cancellation.
 
