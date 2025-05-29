@@ -1,4 +1,4 @@
-# N | Utility: EntitySizeUtils
+# M | Utility: EntitySizeUtils
 
 `EntitySizeUtils` (requires the [EntitySize plugin](https://www.spigotmc.org/resources/entitysize.100779/)) lets you change the size of any entity in the world.
 
