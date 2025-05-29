@@ -1,24 +1,26 @@
-# Utility: CooldownUtils (Every Function & Example)
+# H | Utility: CooldownUtils (Every Function & Example)
 
-`CooldownUtils` provides a complete system for managing per-player ability cooldowns.
+`CooldownUtils` helps you manage ability cooldowns for players. Every function is documented with usage and examples.
 
 ---
 
-## Function Reference
+## 1. setCooldown(UUID playerId, String key, double seconds)
 
-### `void setCooldown(UUID playerId, String abilityName, double seconds)`
-Sets a cooldown for a specific ability for the player.
+**What it does:**  
+Sets a cooldown for the given player and key (e.g., the name of the ability/item).
 
 **Example:**
 ```java
-CooldownUtils.setCooldown(player.getUniqueId(), "FireballAbility", 30);
+CooldownUtils.setCooldown(player.getUniqueId(), "FireballAbility", 10);
 ```
-*Sets a 30 second cooldown for "FireballAbility" for this player.*
+*Sets a 10-second cooldown for "FireballAbility" for this player.*
 
 ---
 
-### `boolean isOnCooldown(UUID playerId, String abilityName)`
-Checks if a player is still on cooldown for the given ability.
+## 2. isOnCooldown(UUID playerId, String key): boolean
+
+**What it does:**  
+Checks whether the cooldown is still active for the given player/key.
 
 **Example:**
 ```java
@@ -26,64 +28,79 @@ if (CooldownUtils.isOnCooldown(player.getUniqueId(), "FireballAbility")) {
     // Block ability use
 }
 ```
-*Returns true if the cooldown is active.*
 
 ---
 
-### `double getRemainingCooldown(UUID playerId, String abilityName)`
-Returns the remaining cooldown time in seconds.
+## 3. getRemainingCooldown(UUID playerId, String key): double
+
+**What it does:**  
+Returns the number of seconds left on the cooldown. If not on cooldown, returns 0 or negative.
 
 **Example:**
 ```java
 double secondsLeft = CooldownUtils.getRemainingCooldown(player.getUniqueId(), "FireballAbility");
+if (secondsLeft > 0) {
+    player.sendMessage("Wait " + secondsLeft + " seconds!");
+}
 ```
-*Returns seconds left. If not on cooldown, returns 0 or negative.*
 
 ---
 
-### `void sendCooldownMessage(Player player, String abilityName, double secondsLeft)`
-Sends a message to the player about how much time is left on cooldown.
+## 4. sendCooldownMessage(Player player, String key, double timeLeft)
+
+**What it does:**  
+Sends a formatted message to the player about how many seconds are left.
 
 **Example:**
 ```java
 CooldownUtils.sendCooldownMessage(player, "FireballAbility", CooldownUtils.getRemainingCooldown(player.getUniqueId(), "FireballAbility"));
 ```
-*Automatically formats a message with the ability name and time left.*
+*Displays a message like: “FireballAbility is on cooldown for 7.2 more seconds!”*
 
 ---
 
-### `void clearCooldowns(Player player)`
-Removes all cooldowns for a player.
+## 5. clearCooldowns(Player player)
+
+**What it does:**  
+Removes all cooldowns for a single player.
+
+**Example:**
+```java
+CooldownUtils.clearCooldowns(player);
+```
 
 ---
 
-### `void clearAllCooldowns()`
-Clears all cooldowns for all players.
+## 6. clearAllCooldowns()
+
+**What it does:**  
+Removes all cooldowns for all players.
+
+**Example:**
+```java
+CooldownUtils.clearAllCooldowns();
+```
 
 ---
 
-### `void saveCooldowns(File file)` / `void loadCooldowns(File file)`
-Persists or loads cooldown data to/from disk.
+## 7. saveCooldowns(File file) / loadCooldowns(File file)
+
+**What it does:**  
+Saves or loads all cooldown data to/from a file.
+
+**Example:**
+```java
+CooldownUtils.saveCooldowns(new File(plugin.getDataFolder(), "cooldowns.dat"));
+CooldownUtils.loadCooldowns(new File(plugin.getDataFolder(), "cooldowns.dat"));
+```
 
 ---
 
 ## Usage Patterns
 
-- Use cooldowns to prevent ability/item spam.
-- Combine with item behaviors for balanced abilities.
+- Use cooldowns to restrict how often an item/ability can be used.
+- Store the key as `"AbilityName"`, `"ItemName"`, etc. for clarity.
+- Always call `isOnCooldown` before triggering an ability.
+- Optionally, call `sendCooldownMessage` to provide user feedback.
 
 ---
-
-**Example Integration:**
-
-```java
-if (CooldownUtils.isOnCooldown(player.getUniqueId(), "MagicWandAbility")) {
-    CooldownUtils.sendCooldownMessage(player, "MagicWandAbility", CooldownUtils.getRemainingCooldown(player.getUniqueId(), "MagicWandAbility"));
-    return;
-}
-CooldownUtils.setCooldown(player.getUniqueId(), "MagicWandAbility", 10);
-```
-
----
-
-**Next:** [Utility: CustomItemUtils & EffectUtils](Utility-CustomItemUtils-and-EffectUtils.md)
