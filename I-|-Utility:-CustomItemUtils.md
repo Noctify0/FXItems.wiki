@@ -1,4 +1,4 @@
-# I | Utility: CustomItemUtils
+# Utility: CustomItemUtils
 
 `CustomItemUtils` helps you identify and work with your special items by material and display name.
 
