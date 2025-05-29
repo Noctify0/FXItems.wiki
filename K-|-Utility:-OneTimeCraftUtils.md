@@ -1,4 +1,4 @@
-# L | Utility: OneTimeCraftUtils
+# K | Utility: OneTimeCraftUtils
 
 `OneTimeCraftUtils` lets you enforce "legendary" items that can only be crafted once on the whole server.
 
