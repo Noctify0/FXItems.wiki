@@ -1,75 +1,46 @@
-# Utility: ManaUtils, OneTimeCraftUtils, TeleportUtils
+# L | Utility: OneTimeCraftUtils
 
-These utilities support advanced item and gameplay mechanics.
+`OneTimeCraftUtils` lets you enforce "legendary" items that can only be crafted once on the whole server.
 
 ---
 
-## ManaUtils
+## 1. registerOneTimeItem(Class<?> itemClass)
 
-### `boolean useMana(Player player, int amount)`
-Attempts to spend mana; returns false if not enough mana.
+**What it does:**  
+Marks an item as craftable only one time ever.
 
 **Example:**
 ```java
-if (!ManaUtils.useMana(player, 10)) {
-    player.sendMessage(ChatColor.RED + "Not enough mana!");
-    return;
+OneTimeCraftUtils.registerOneTimeItem(LegendarySword.class);
+```
+
+---
+
+## 2. hasBeenCrafted(Class<?> itemClass): boolean
+
+**What it does:**  
+Checks whether the legendary item was already crafted.
+
+**Example:**
+```java
+if (OneTimeCraftUtils.hasBeenCrafted(LegendarySword.class)) {
+    player.sendMessage("This item can only be crafted once!");
 }
 ```
 
 ---
 
-### `void setMana(Player player, int amount)`
-Sets the player's mana.
+## 3. getRegisteredItems(): Map<String, OneTimeCraftItem>
 
-### `int getMana(Player player)`
-Gets current mana value.
-
-### `void addMana(Player player, int amount)`
-Adds to the player's mana.
-
-### `int getMaxMana(Player player)`
-Gets the maximum mana for the player.
-
-### `void showManaBar(Player player)`
-Displays or updates a visual mana bar.
-
----
-
-## OneTimeCraftUtils
-
-### `void registerOneTimeItem(Class<?> itemClass)`
-Marks an item as craftable only once.
-
-### `boolean hasBeenCrafted(Class<?> itemClass)`
-Checks if the one-time item was already crafted.
-
----
-
-## TeleportUtils
-
-### `void teleportPlayer(Player player, Location location, int delayTicks, boolean particles, boolean sound, boolean safe)`
-Teleports the player to a location, optionally with delay, particles, sound, and safety check.
-
-**Example:**
-```java
-TeleportUtils.teleportPlayer(player, target, 40, true, true, true);
-```
-*Teleports with a 2-second delay, particles, sound, and safe location check.*
-
----
-
-### `void cancelTeleport(Player player)`
-Cancels a pending teleport.
+**What it does:**  
+Returns a map of all registered one-time craft items and their status.
 
 ---
 
 ## Usage Patterns
 
-- Mana bars for RPG abilities.
-- Legendary (one-time) items.
-- Safe, fancy player teleportation.
+- Use in crafting event listeners to cancel crafting if already crafted.
+- Display a message to let players know why crafting is blocked.
+- Good for ultra-rare, server-unique items.
 
 ---
-
-**Next:** [Utility: EntitySizeUtils & ProjectileUtils](Utility-EntitySizeUtils-and-ProjectileUtils.md)
