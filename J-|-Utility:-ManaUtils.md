@@ -1,4 +1,4 @@
-# K | Utility: ManaUtils
+# Utility: ManaUtils
 
 `ManaUtils` provides a full system for player mana, including spending, setting, checking, and displaying mana values.
 
