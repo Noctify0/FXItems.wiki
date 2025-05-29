@@ -15,7 +15,7 @@ This documentation is for plugin developers and assumes you are comfortable with
 **E | [Advanced: Custom Effects in FXItems](https://github.com/Noctify0/FXItems/wiki/E-%7C-Advanced:-Custom-Effects-in-FXItems)**  
 **F | [Creating Custom Commands](https://github.com/Noctify0/FXItems/wiki/F-%7C-Creating-Custom-Commands)**  
 **G | [Creating Custom Events & Behaviors](https://github.com/Noctify0/FXItems/wiki/G-%7C-Creating-Custom-Events-&-Behaviors)**  
-**H | [Utility: CooldownUtils (Every Function & Example)](https://github.com/Noctify0/FXItems/wiki/H-%7C-Utility:-CooldownUtils-(Every-Function-&-Example))**  
+**H | [Utility: CooldownUtils](https://github.com/Noctify0/FXItems/wiki/H-%7C-Utility:-CooldownUtils))**  
 **I | [Utility: CustomItemUtils & EffectUtils](https://github.com/Noctify0/FXItems/wiki/I-%7C-Utility:-CustomItemUtils-&-EffectUtils)**  
 **J | [Utility: ManaUtils, OneTimeCraftUtils, TeleportUtils](https://github.com/Noctify0/FXItems/wiki/J-%7C-Utility:-ManaUtils,-OneTimeCraftUtils,-TeleportUtils)**  
 **K | [Utility: EntitySizeUtils & ProjectileUtils](https://github.com/Noctify0/FXItems/wiki/K-%7C-Utility:-EntitySizeUtils-&-ProjectileUtils)**  
