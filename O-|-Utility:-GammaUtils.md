@@ -1,4 +1,4 @@
-# K | Utility: GammaUtils
+# O | Utility: GammaUtils
 
 `GammaUtils` is a special utility primarily used as a CommandExecutor, not as a static utility class.  
 It is designed for adjusting player's gamma/brightness settings via commands.
