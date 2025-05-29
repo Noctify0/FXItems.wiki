@@ -12,7 +12,7 @@ FXItems is a modern Spigot/Paper plugin framework for creating custom items, foo
 **B | [The Registry System: Items, Foods, Commands, Events](https://github.com/Noctify0/FXItems/wiki/B-%7C-The-Registry-System:-Items,-Foods,-Commands,-Events)**  
 **C | [Creating Custom Items](C-%7C-Creating-Custom-Items)**  
 **D | [Creating Custom Foods](D-%7C-Creating-Custom-Foods)**  
-**E | [Advanced: Custom Effects in FXItems](E-%7C-Advanced:-Custom-Effects-in-FXItems)**  
+**E | [Advanced: Custom Effects in FXItems](https://github.com/Noctify0/FXItems/wiki/E-%7C-Advanced:-Custom-Effects-in-FXItems)**  
 **F | [Creating Custom Commands](F-%7C-Creating-Custom-Commands)**  
 **G | [Creating Custom Events & Behaviors](G-%7C-Creating-Custom-Events-&-Behaviors)**  
 **H | [Utility: CooldownUtils](H-%7C-Utility:-CooldownUtils)**  
