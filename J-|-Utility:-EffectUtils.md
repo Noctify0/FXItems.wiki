@@ -1,4 +1,4 @@
-# I | Utility: EffectUtils
+# Utility: EffectUtils
 
 `EffectUtils` lets you add or manage potion effects as long as a player is holding a specific item.
 
