@@ -1,4 +1,4 @@
-# L | FXItems API (com.noctify.API) & Making Addons
+# FXItems API (com.noctify.API) & Making Addons
 
 The FXItems API (`com.noctify.API`) provides a set of static helper classes—primarily `Registry` and `Utils`—that allow external plugins, modules, and advanced users to register new content, interact with FXItems' core systems, and leverage its utilities for custom development or addon creation.
 
