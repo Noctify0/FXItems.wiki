@@ -28,6 +28,15 @@ public class MagicWand {
 
 #### Register it:
 ```java
+//
+//-------------------------------|
+// WARNING - DO NOT MESS THIS UP |
+// ------------------------------|
+//
+// Make sure the item name registered here has the same name as the class
+// ExampleItem.java should be registered as "ExampleItem"
+//
+
 ItemRegistry.registerItem("MagicWand", MagicWand.class);
 ItemRegistry.addRecipe(plugin, MagicWand.class); // Uses the getRecipe() method from your class
 ```
