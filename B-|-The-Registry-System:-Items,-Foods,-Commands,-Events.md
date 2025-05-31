@@ -5,227 +5,342 @@
 ## Table of Contents
 
 - [1. Overview](#1-overview)
-- [2. Registries in FXItems](#2-registries-in-fxitems)
-    - [2.1 Registry Interface](#21-registry-interface)
-    - [2.2 RegistryAPI](#22-registryapi)
-    - [2.3 Supported Registration Types](#23-supported-registration-types)
-- [3. Item Registration](#3-item-registration)
-    - [3.1 Detailed API Reference](#31-detailed-api-reference)
-    - [3.2 Item Uniqueness, IDs, and Lookup](#32-item-uniqueness-ids-and-lookup)
-    - [3.3 Item Recipe Registration](#33-item-recipe-registration)
-- [4. Food Registration](#4-food-registration)
-    - [4.1 FXFoodDefinition and FXFoodBehavior](#41-fxfooddefinition-and-fxfoodbehavior)
-    - [4.2 Food Registration API](#42-food-registration-api)
-- [5. Command Registration](#5-command-registration)
-    - [5.1 Command Interface](#51-command-interface)
-    - [5.2 Registration and Usage](#52-registration-and-usage)
-- [6. Event Registration](#6-event-registration)
-- [7. Advanced API Patterns](#7-advanced-api-patterns)
-- [8. RegistryAPI vs. Static Registration (Migration)](#8-registryapi-vs-static-registration-migration)
-- [9. Troubleshooting and Warnings](#9-troubleshooting-and-warnings)
-- [10. See Also](#10-see-also)
+- [2. The Registry API](#2-the-registry-api)
+- [3. Registering Items](#3-registering-items)
+    - [3.1. FXItemDefinition: Every Option Detailed](#31-fxitemdefinition-every-option-detailed)
+    - [3.2. Registering a Custom Item](#32-registering-a-custom-item)
+    - [3.3. Example: Full Item Registration](#33-example-full-item-registration)
+    - [3.4. Registering Items via Auto-Registration](#34-registering-items-via-auto-registration)
+- [4. Registering Foods](#4-registering-foods)
+    - [4.1. FXFoodDefinition: Every Option Detailed](#41-fxfooddefinition-every-option-detailed)
+    - [4.2. FXFoodBehavior](#42-fxfoodbehavior)
+    - [4.3. Registering a Custom Food](#43-registering-a-custom-food)
+    - [4.4. Example: Full Food Registration](#44-example-full-food-registration)
+- [5. Registering Commands](#5-registering-commands)
+- [6. Registering Events](#6-registering-events)
+- [7. Advanced Notes & Tips](#7-advanced-notes--tips)
 
 ---
 
 ## 1. Overview
 
-FXItems uses a modern, interface-driven **Registry System** to manage all custom content.  
-Every major content type—**items**, **foods**, **commands**, **events**—has a unified, extensible registration and lookup mechanism.
+All registration in FXItems is done through the **Registry API**. You can register:
+- Custom items (with all behavior, rarity, and recipes)
+- Custom foods (with advanced food effects and visuals)
+- Commands (for your plugin/addon)
+- Event Listeners
 
-This design allows you to:
-- Register new content from your own plugin or addon at runtime.
-- Access and enumerate all registered content.
-- Prevent conflicts and ensure uniqueness.
-- Cleanly separate your logic from FXItems’ internal systems.
+The Registry API is interface-based, so you should always use the `Registry` interface (typically via the `RegistryAPI` implementation).
 
 ---
 
-## 2. Registries in FXItems
+## 2. The Registry API
 
-### 2.1 Registry Interface
+All registration is done via an instance of `Registry`:
+```java
+import com.noctify.API.Registry;
+import com.noctify.API.RegistryAPI;
 
-At the core is the `Registry` interface (in `com.noctify.API`):
+Registry registry = new RegistryAPI();
+```
+
+### Core Methods
 
 ```java
-public interface Registry {
-    void registerItem(String id, FXItemDefinition def);
-    void registerFood(String name, FXFoodDefinition def, FXFoodBehavior behavior);
-    void registerCommand(Plugin plugin, String name, Class<? extends CommandExecutor> cmdClass);
-    void registerEvent(Plugin plugin, Class<? extends Listener> listenerClass);
-    // ... more as needed
+// Register an item (see below for full details)
+void registerItem(String id, FXItemDefinition def);
+
+// Register a food
+void registerFood(String name, FXFoodDefinition def, FXFoodBehavior behavior);
+
+// Register a command
+void registerCommand(Plugin plugin, String name, Class<? extends CommandExecutor> cmdClass);
+
+// Register a Bukkit event listener
+void registerEvent(Plugin plugin, Class<? extends Listener> listenerClass);
+```
+
+---
+
+## 3. Registering Items
+
+### 3.1. FXItemDefinition: Every Option Detailed
+
+**FXItemDefinition** is where you define every aspect of your custom item.
+
+#### Constructor
+
+```java
+public FXItemDefinition(
+    String id,
+    String displayName,
+    Material material,
+    Rarity rarity,
+    FXItemBehavior behavior,
+    Integer customModelData,
+    boolean oneTimeCraft,
+    boolean unbreakable,
+    boolean hideFlags,
+    List<String> lore,
+    FXItemRecipe recipe
+)
+```
+
+#### Options Explained
+
+| Parameter          | Type                | Required | Description |
+|--------------------|---------------------|----------|-------------|
+| id                 | String              | Yes      | Unique identifier (lowercase, no spaces recommended). |
+| displayName        | String              | Yes      | Name shown in-game (supports color codes, e.g. `§6Legendary Sword`). |
+| material           | Material            | Yes      | Base Minecraft item type (e.g., `Material.DIAMOND_SWORD`). |
+| rarity             | Rarity              | No       | Rarity enum (`COMMON`, `RARE`, etc.). Appends a colored line to lore. |
+| behavior           | FXItemBehavior      | No       | Custom logic for the item (right/left click, on attack, passive, etc.). |
+| customModelData    | Integer (nullable)  | No       | Resource pack custom model index. |
+| oneTimeCraft       | boolean             | No       | If true, can only be crafted once per player/server. |
+| unbreakable        | boolean             | No       | If true, disables durability loss. |
+| hideFlags          | boolean             | No       | If true, hides vanilla attribute flags (cleaner tooltip). |
+| lore               | List<String>        | No       | Tooltip lore, supports color codes. |
+| recipe             | FXItemRecipe        | No       | Crafting recipe for the item (shaped/shapeless, custom/vanilla ingredients). |
+
+#### FXItemRecipe Options
+
+```java
+public FXItemRecipe(
+    List<ItemStack> ingredients,  // 9 items, order: left-to-right, top-to-bottom
+    boolean shaped,
+    int outputAmount,
+    boolean enabled
+)
+```
+- **ingredients:** List of 9 ItemStacks; use `Material.AIR` for empty slots.
+- **shaped:** true = shaped recipe, false = shapeless.
+- **outputAmount:** Items produced per craft.
+- **enabled:** Enables/disables the recipe.
+
+#### Rarity
+
+- Enum values: `COMMON`, `UNCOMMON`, `RARE`, `EPIC`, `LEGENDARY`
+- Display names are set in `RarityLang.yml`.
+
+#### Behavior (FXItemBehavior)
+
+- Interface for custom logic. Implement methods like `onRightClick`, `onAttack`, `onPassive`, etc.
+
+---
+
+### 3.2. Registering a Custom Item
+
+**Manual Registration:**
+
+```java
+Registry registry = new RegistryAPI();
+registry.registerItem("mythril_sword", mythrilSwordDefinition);
+```
+
+- Register in your plugin's `onEnable()` or an initialization method.
+
+**All fields should be filled for clarity, but only `id`, `displayName`, and `material` are required**  
+(others can be set to `null` or left as default/false).
+
+---
+
+### 3.3. Example: Full Item Registration
+
+```java
+FXItemDefinition mythrilSword = new FXItemDefinition(
+    "mythril_sword",
+    "§bMythril Sword",
+    Material.DIAMOND_SWORD,
+    Rarity.RARE,                   // rarity
+    new MythrilSwordBehavior(),    // behavior (implements FXItemBehavior)
+    5,                             // customModelData
+    false,                         // oneTimeCraft
+    true,                          // unbreakable
+    true,                          // hideFlags
+    Arrays.asList(
+        "§7A sword forged from mythril.",
+        "",
+        "§fRight Click: Shoots a beam!"
+    ),
+    new FXItemRecipe(
+        Arrays.asList( // 9 slots, left-to-right, top-to-bottom
+            new ItemStack(Material.AIR),
+            new ItemStack(Material.DIAMOND),
+            new ItemStack(Material.AIR),
+            new ItemStack(Material.IRON_BLOCK),
+            new ItemStack(Material.STICK),
+            new ItemStack(Material.IRON_BLOCK),
+            new ItemStack(Material.AIR),
+            new ItemStack(Material.STICK),
+            new ItemStack(Material.AIR)
+        ),
+        true, // shaped
+        1,    // outputAmount
+        true  // enabled
+    )
+);
+
+Registry registry = new RegistryAPI();
+registry.registerItem("mythril_sword", mythrilSword);
+```
+
+---
+
+### 3.4. Registering Items via Auto-Registration
+
+**Auto-registration** lets you have zero registration boilerplate—just annotate your class and call the registrar.
+
+#### Annotate Your Behavior
+
+```java
+@AutoRegister
+public class MythrilSwordBehavior implements FXItemBehavior {
+    // ...implement hooks...
 }
 ```
 
-**Key points:**
-- Use the `Registry` interface for all registration.
-- All registration is explicit: nothing is registered “magically” without your code.
+#### Call the Auto-Registrar
 
-### 2.2 RegistryAPI
-
-`RegistryAPI` is the main implementation of `Registry`:
 ```java
-Registry registry = new RegistryAPI();
+@Override
+public void onEnable() {
+    BehaviorAutoRegistrar.registerAll(this, "your.base.package");
+}
 ```
-- Use `RegistryAPI` in your plugin’s `onEnable()` method or wherever you need to register content.
-- Addon/plugin developers should always use the interface, not static or direct calls.
-
-### 2.3 Supported Registration Types
-
-- **Items:** Register custom items with all behavior, rarity, and recipes.
-- **Foods:** Register custom foods (edible items) with effects and hooks.
-- **Commands:** Register custom commands (dynamic at runtime) for your features.
-- **Events:** Register custom listeners or event handlers.
+- All annotated behaviors in the package are discovered and registered.
 
 ---
 
-## 3. Item Registration
+## 4. Registering Foods
 
-### 3.1 Detailed API Reference
+### 4.1. FXFoodDefinition: Every Option Detailed
 
-#### Registering a Custom Item
-
-```java
-void registerItem(String id, FXItemDefinition def);
-```
-
-- **id:** Unique string identifier for your item. Use lowercase, no spaces.
-- **def:** A fully initialized `FXItemDefinition` object (see [Creating Custom Items](https://github.com/Noctify0/FXItems/wiki/C-%7C-Creating-Custom-Items)).
-
-#### Lookup Methods
-
-- `FXItemDefinition getItemDefinition(String id);`  
-  Get the definition for a registered item.
-
-- `ItemStack getCustomItem(String id);`  
-  Get an ItemStack for a registered item.
-
-- `Set<String> getItemIds();`  
-  List all registered item IDs.
-
-#### Example
+**FXFoodDefinition** describes the edible item.
 
 ```java
-Registry registry = new RegistryAPI();
-registry.registerItem("mythril_sword", mySwordDefinition);
+public FXFoodDefinition(
+    String id,
+    String displayName,
+    Material material,
+    int hunger,                // hunger value restored
+    float saturation,          // saturation modifier
+    boolean alwaysEdible,      // can be eaten even when full
+    Integer customModelData,   // optional
+    List<String> lore
+)
 ```
+| Parameter        | Description                                        |
+|------------------|----------------------------------------------------|
+| id               | Unique identifier                                  |
+| displayName      | Item name in-game                                  |
+| material         | Base material (e.g. APPLE, BREAD)                  |
+| hunger           | How many hunger bars restored                      |
+| saturation       | How much saturation given                          |
+| alwaysEdible     | Can be eaten at full hunger                        |
+| customModelData  | Resource pack custom model                         |
+| lore             | Tooltip lore                                       |
 
-#### Notes
+### 4.2. FXFoodBehavior
 
-- All items are globally registered. Registering an item with a duplicate ID will overwrite the previous one.
-- Recipes and behaviors are linked to the item at registration time.
-
-### 3.2 Item Uniqueness, IDs, and Lookup
-
-- **IDs must be unique** per item. Best practice: prefix with your plugin or project name (e.g., `myplugin_mythril_sword`).
-- Items can be looked up by ID anywhere in the API.
-
-### 3.3 Item Recipe Registration
-
-- Recipes are defined in the `FXItemDefinition` object.
-- Recipes support both vanilla and custom items as ingredients (matched by display name and material).
-- You can update or re-register recipes by re-registering the item.
-
----
-
-## 4. Food Registration
-
-### 4.1 FXFoodDefinition and FXFoodBehavior
-
-- **FXFoodDefinition:** Describes the food item (material, name, hunger, saturation, etc.).
-- **FXFoodBehavior:** Interface for custom food effects and hooks (onEat, onConsume, etc.).
-
-### 4.2 Food Registration API
-
+Interface for food effects:
 ```java
-void registerFood(String name, FXFoodDefinition def, FXFoodBehavior behavior);
+public interface FXFoodBehavior {
+    void onEat(Player player, ItemStack food, FXFoodDefinition def);
+    // ...additional methods as needed
+}
 ```
-- **name:** Unique name for your food item.
-- **def:** Food definition object.
-- **behavior:** Custom effect logic.
+Implement custom healing, potion effects, messages, etc.
 
-#### Example
+### 4.3. Registering a Custom Food
 
 ```java
 registry.registerFood(
     "enchanted_apple",
-    new FXFoodDefinition(...),
+    new FXFoodDefinition(
+        "enchanted_apple",
+        "§dEnchanted Apple",
+        Material.APPLE,
+        8,  // hunger
+        12.8f, // saturation
+        true, // alwaysEdible
+        2, // customModelData
+        Arrays.asList("§7A magical apple.", "§bRestores health!")
+    ),
     new EnchantedAppleBehavior()
 );
 ```
 
-- Foods are registered and handled similarly to items, but are intended to be edible and support custom food mechanics.
-
----
-
-## 5. Command Registration
-
-### 5.1 Command Interface
-
-- Register Bukkit/Spigot commands using your own classes.
-- Supported class types: must implement `CommandExecutor`.
-
-### 5.2 Registration and Usage
+### 4.4. Example: Full Food Registration
 
 ```java
-void registerCommand(Plugin plugin, String name, Class<? extends CommandExecutor> cmdClass);
+public class EnchantedAppleBehavior implements FXFoodBehavior {
+    @Override
+    public void onEat(Player player, ItemStack food, FXFoodDefinition def) {
+        player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100, 2));
+        player.sendMessage("§dYou feel renewed!");
+    }
+}
 ```
-- **plugin:** Your plugin instance.
-- **name:** Command name (without `/`).
-- **cmdClass:** Your command handler class (must have default constructor).
 
-#### Example
+---
+
+## 5. Registering Commands
+
+Register Bukkit/Spigot commands dynamically:
 
 ```java
-registry.registerCommand(this, "summonitem", SummonItemCommand.class);
+registry.registerCommand(
+    this, // Plugin instance
+    "givemythril", // command name
+    GiveMythrilCommand.class // must implement CommandExecutor
+);
 ```
 
-- Registered commands are available as soon as registered, no plugin reload required.
-
----
-
-## 6. Event Registration
-
-Register custom listeners for Bukkit events:
-
+Your command class:
 ```java
-void registerEvent(Plugin plugin, Class<? extends Listener> listenerClass);
+public class GiveMythrilCommand implements CommandExecutor {
+    @Override
+    public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
+        // Command logic here
+        return true;
+    }
+}
 ```
 
-- Register your event listeners dynamically at runtime.
-- Useful for registering custom effects, triggers, or integration logic.
+---
+
+## 6. Registering Events
+
+Register Bukkit event listeners (for triggers, abilities, etc):
+```java
+registry.registerEvent(
+    this, // Plugin
+    MyCustomListener.class // implements Listener
+);
+```
+Your listener:
+```java
+public class MyCustomListener implements Listener {
+    @EventHandler
+    public void onPlayerJump(PlayerJumpEvent event) {
+        // Custom logic
+    }
+}
+```
 
 ---
 
-## 7. Advanced API Patterns
+## 7. Advanced Notes & Tips
 
-- **Dependency Injection:** You can inject or mock the `Registry` interface for advanced addons.
-- **Re-registration:** You can re-register items/foods/commands/events at any time, but IDs must remain unique.
-- **Bulk Registration:** Use a loop or auto-registration system (see [Auto-Registration System](https://github.com/Noctify0/FXItems/wiki/S-%7C-Auto-Registration-System)) for large projects.
-
----
-
-## 8. RegistryAPI vs. Static Registration (Migration)
-
-- **Old versions:** Used static methods like `ItemRegistry.registerItem(...)`.
-- **New system:** Use `RegistryAPI` instances.
-- **Migration:** See [Migration Guide (v1.1 → v1.2+)](https://github.com/Noctify0/FXItems/wiki/T-%7C-Migration-Guide-(v1.1-%E2%86%92-v1.2%2B)) for details.
+- **IDs must be unique** across all registered items/foods.
+- **Re-registering** an ID will overwrite the old entry.
+- Recipes can use **custom items as ingredients** (must match by display name and material).
+- Use `@AutoRegister` and `BehaviorAutoRegistrar` for minimal boilerplate in big projects.
+- All registered content is available to the plugin as soon as it is registered—no reload required.
 
 ---
 
-## 9. Troubleshooting and Warnings
-
-- **Duplicate IDs:** Registering with a duplicate ID will overwrite the old entry (and log a warning).
-- **Unregistered items or foods:** Will not be available for crafting, commands, or events.
-- **Plugin reloads:** Always re-register items/foods/commands/events on reload or plugin enable.
-
----
-
-## 10. See Also
-
+**See also:**
 - [C | Creating Custom Items](https://github.com/Noctify0/FXItems/wiki/C-%7C-Creating-Custom-Items)
 - [D | Creating Custom Foods](https://github.com/Noctify0/FXItems/wiki/D-%7C-Creating-Custom-Foods)
 - [S | Auto-Registration System](https://github.com/Noctify0/FXItems/wiki/S-%7C-Auto-Registration-System)
-- [Q | FXItems API & Making Addons](https://github.com/Noctify0/FXItems/wiki/Q-%7C-FXItems-API-(com.noctify.API)-&-Making-Addons)
-- [T | Migration Guide](https://github.com/Noctify0/FXItems/wiki/T-%7C-Migration-Guide-(v1.1-%E2%86%92-v1.2%2B))
-
----
