@@ -6,159 +6,100 @@
 
 - [1. Overview](#1-overview)
 - [2. What is EffectUtils?](#2-what-is-effectutils)
-- [3. Basic Usage: Applying Effects](#3-basic-usage-applying-effects)
+- [3. Basic Usage](#3-basic-usage)
 - [4. API Reference](#4-api-reference)
 - [5. Advanced Patterns](#5-advanced-patterns)
-- [6. Troubleshooting & Notes](#6-troubleshooting--notes)
+- [6. Limitations & Troubleshooting](#6-limitations--troubleshooting)
 - [7. See Also](#7-see-also)
 
 ---
 
 ## 1. Overview
 
-`EffectUtils` is a core utility in FXItems for handling common Minecraft effects such as **potion effects**, **particles**, **sounds**, and more.  
-It is designed to make applying, stacking, and customizing effects on players and entities simple and reliable, with a concise API.
+`EffectUtils` is a utility class in FXItems for working with **potion effects** (status effects) in Minecraft.  
+It provides a simple and consistent API for adding, removing, and checking potion effects on players or entities, especially in the context of custom item and food logic.
 
 ---
 
 ## 2. What is EffectUtils?
 
-- A set of static methods (or interface methods, depending on version) for applying visual and audio effects.
-- Used in `FXItemBehavior`, `FXFoodBehavior`, event listeners, and anywhere you want to create feedback for actions or abilities.
-- Handles **potion effects**, **particles**, **sounds**, **titles**, and more.
+- **Purpose:** Makes it easy to manage Bukkit potion effects in your item, food, or ability code.
+- **Scope:** Only deals with potion effects.  
+  (Does **not** handle particles, sounds, titles, or action bars—see other utilities for that.)
+- **Usage:** Designed for use in FXItemBehavior, FXFoodBehavior, and event listeners.
 
 ---
 
-## 3. Basic Usage: Applying Effects
+## 3. Basic Usage
 
-### Applying a Potion Effect
+### Give a potion effect
 
 ```java
-EffectUtils.applyPotionEffect(player, PotionEffectType.SPEED, 100, 1, true); // 5 seconds, amplifier 1, show particles
+EffectUtils.addPotionEffect(player, PotionEffectType.SPEED, 200, 1); // Speed II for 10 seconds (200 ticks)
 ```
 
-### Spawning Particles
+### Remove a potion effect
 
 ```java
-EffectUtils.spawnParticles(player.getWorld(), Particle.CRIT, player.getLocation(), 20, 0.3, 1, 0.3, 0);
+EffectUtils.removePotionEffect(player, PotionEffectType.SPEED);
 ```
 
-### Playing a Sound
+### Check if a player has a potion effect
 
 ```java
-EffectUtils.playSound(player, Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.0f);
+if (EffectUtils.hasPotionEffect(player, PotionEffectType.REGENERATION)) {
+    // Player has regeneration
+}
 ```
 
 ---
 
 ## 4. API Reference
 
-### Potion Effects
-
 ```java
-// Apply a potion effect
-void EffectUtils.applyPotionEffect(
-    LivingEntity entity,
-    PotionEffectType effectType,
-    int durationTicks,
-    int amplifier,
-    boolean showParticles
-);
-```
-- `entity`: Target player or mob.
-- `effectType`: E.g., `PotionEffectType.REGENERATION`.
-- `durationTicks`: 20 ticks = 1 second.
-- `amplifier`: 0 = level 1, 1 = level 2, etc.
-- `showParticles`: true to show effect particles.
+// Adds a potion effect to a player or entity
+void EffectUtils.addPotionEffect(LivingEntity entity, PotionEffectType effectType, int durationTicks, int amplifier);
 
-### Particles
+// Removes a specific potion effect
+void EffectUtils.removePotionEffect(LivingEntity entity, PotionEffectType effectType);
 
-```java
-// Spawn particles at a location
-void EffectUtils.spawnParticles(
-    World world,
-    Particle particle,
-    Location location,
-    int count,
-    double offsetX,
-    double offsetY,
-    double offsetZ,
-    double extra
-);
-```
-- Offsets control spread; `extra` is speed or color depending on particle.
-
-### Sounds
-
-```java
-// Play a sound to a player
-void EffectUtils.playSound(
-    Player player,
-    Sound sound,
-    float volume,
-    float pitch
-);
-
-// Play a sound at a location
-void EffectUtils.playSound(
-    World world,
-    Location location,
-    Sound sound,
-    float volume,
-    float pitch
-);
+// Checks if an entity has a specific potion effect
+boolean EffectUtils.hasPotionEffect(LivingEntity entity, PotionEffectType effectType);
 ```
 
-### Titles and Actionbars
-
-```java
-// Send a title to a player
-void EffectUtils.sendTitle(
-    Player player,
-    String title,
-    String subtitle,
-    int fadeIn,
-    int stay,
-    int fadeOut
-);
-
-// Send an actionbar message
-void EffectUtils.sendActionBar(
-    Player player,
-    String message
-);
-```
+- **entity:** The player or mob to affect.
+- **effectType:** The type of effect (e.g., `PotionEffectType.SPEED`).
+- **durationTicks:** How long the effect lasts (20 ticks = 1 second).
+- **amplifier:** Level (0 = I, 1 = II, etc).
 
 ---
 
 ## 5. Advanced Patterns
 
-- **Stacking Effects**: Effects of the same type will overwrite if already active.
-- **Particles for Abilities**: Combine with cooldowns/mana for feedback (e.g., crit trail, charge-up, etc.).
-- **Sound & Visual Combos**: Trigger multiple effects together for powerful feedback.
-    ```java
-    EffectUtils.spawnParticles(world, Particle.FLAME, loc, 30, 0.2, 1, 0.2, 0.03);
-    EffectUtils.playSound(player, Sound.ITEM_FIRECHARGE_USE, 1, 1.2f);
-    ```
-- **Randomization**: Add randomness to particle positions/amount for more natural visuals.
-- **Titles for Power-Ups**: Use titles to signal ability activation or effects.
+- **Re-applying effects:**  
+  If you call `addPotionEffect` again with the same type, it will overwrite the previous effect.
+- **Stacking with other effects:**  
+  You can apply multiple different effects at once.
+- **Temporary buffs:**  
+  Use in conjunction with CooldownUtils or ManaUtils to limit ability usage.
 
 ---
 
-## 6. Troubleshooting & Notes
+## 6. Limitations & Troubleshooting
 
-- **Particle visibility**: Some particles may not be visible if spawned underground or inside blocks.
-- **Sound volume**: Minecraft sound volume is affected by player settings and distance.
-- **Potion effects stacking**: If you want to extend an effect rather than overwrite, check if the effect is active first.
-- **Server version compatibility**: Particle/effect names may differ between Minecraft versions; check the API docs for your target version.
+- **Does not persist over logout:**  
+  Potion effects wear off with time or on disconnect.
+- **Not for visual/audio feedback:**  
+  Use other utility classes for particles, sounds, titles, etc.
+- **Effect conflicts:**  
+  Applying the same effect twice will overwrite, not stack.
 
 ---
 
 ## 7. See Also
 
-- [E | Advanced: Custom Effects in FXItems](https://github.com/Noctify0/FXItems/wiki/E-%7C-Advanced:-Custom-Effects-in-FXItems)
 - [K | Utility: ManaUtils](https://github.com/Noctify0/FXItems/wiki/K-%7C-Utility:-ManaUtils)
 - [H | Utility: CooldownUtils](https://github.com/Noctify0/FXItems/wiki/H-%7C-Utility:-CooldownUtils)
-- [N | Utility: ProjectileUtils](https://github.com/Noctify0/FXItems/wiki/N-%7C-Utility:-ProjectileUtils)
+- [E | Advanced: Custom Effects in FXItems](https://github.com/Noctify0/FXItems/wiki/E-%7C-Advanced:-Custom-Effects-in-FXItems)
 
 ---
