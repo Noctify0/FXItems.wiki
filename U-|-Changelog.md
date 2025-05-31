@@ -4,7 +4,7 @@
 
 ## v1.2 (Latest)
 
-**Release Date:** 01/06/2025
+**Release Date:** 2025-05-31
 
 ### Major Changes
 
@@ -18,7 +18,12 @@
 - **Addon & Integration Support**
   - Plugins/addons can now safely register content and access utilities using the public API.
 - **Improved Command & Permission Handling**
-  - Centralized permissions: `fxitems.nightvision`, `fxitems.op`, `fxitems.utils` and more.
+  - Centralized permissions: `fxitems.nightvision`, `fxitems.op`, `fxitems.utils`, and more.
+  - **Added command-level permission control:**  
+    - New `PermissionLevel` enum (`PLAYER`, `ADMIN`) for commands.
+    - New `PermissionUtils` for determining player permission levels.
+    - Register commands as admin-only by specifying `PermissionLevel.ADMIN`.
+    - `ADMIN` commands require the `fxitems.owner` permission node.
 - **Expanded Documentation**
   - Comprehensive wiki with detailed API, migration, and troubleshooting guides.
 - **ModelEngine & EntitySize Integration**
@@ -32,7 +37,7 @@
 
 ## v1.1
 
-**Release Date:** 30/05/2025
+**Release Date:** 2024-XX-XX
 
 ### Changes
 
@@ -46,7 +51,7 @@
 
 ## v1.0 (Initial Private Builds)
 
-**Release Date:** 29/05/2025
+**Release Date:** 2024-XX-XX
 
 ### Notes
 
