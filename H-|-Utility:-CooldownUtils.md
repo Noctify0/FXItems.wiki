@@ -1,106 +1,137 @@
-# Utility: CooldownUtils (Every Function & Example)
-
-`CooldownUtils` helps you manage ability cooldowns for players. Every function is documented with usage and examples.
+# H | Utility: CooldownUtils
 
 ---
 
-## 1. setCooldown(UUID playerId, String key, double seconds)
+## Table of Contents
 
-**What it does:**  
-Sets a cooldown for the given player and key (e.g., the name of the ability/item).
-
-**Example:**
-```java
-CooldownUtils.setCooldown(player.getUniqueId(), "FireballAbility", 10);
-```
-*Sets a 10-second cooldown for "FireballAbility" for this player.*
+- [1. Overview](#1-overview)
+- [2. What is CooldownUtils?](#2-what-is-cooldownutils)
+- [3. Basic Usage](#3-basic-usage)
+- [4. API Reference](#4-api-reference)
+- [5. Advanced Patterns](#5-advanced-patterns)
+- [6. Troubleshooting & Notes](#6-troubleshooting--notes)
+- [7. See Also](#7-see-also)
 
 ---
 
-## 2. isOnCooldown(UUID playerId, String key): boolean
+## 1. Overview
 
-**What it does:**  
-Checks whether the cooldown is still active for the given player/key.
+`CooldownUtils` is a utility class in FXItems that gives you a simple, reliable way to manage **per-player cooldowns** for abilities, items, foods, or any custom logic.  
+It is designed for use in `FXItemBehavior`, `FXFoodBehavior`, event listeners, and anywhere you want to rate-limit player actions.
 
-**Example:**
+---
+
+## 2. What is CooldownUtils?
+
+A toolkit for:
+- Preventing ability spam (e.g., right-click powers, spells)
+- Rate-limiting effects (e.g., only allow a boost every X seconds)
+- Easily querying, setting, and clearing cooldowns for any player/ability combo
+
+All cooldowns are tracked **per-player** and **per-key** (so you can have multiple independent cooldowns per player).
+
+---
+
+## 3. Basic Usage
+
+### Example: Simple Cooldown Check
+
 ```java
-if (CooldownUtils.isOnCooldown(player.getUniqueId(), "FireballAbility")) {
-    // Block ability use
+@Override
+public void onRightClick(Player player, ItemStack item, Block block, Action action) {
+    if (CooldownUtils.isOnCooldown(player, "beam_sword")) {
+        player.sendMessage("§cStill recharging!");
+        return;
+    }
+    // Activate effect here...
+    CooldownUtils.setCooldown(player, "beam_sword", 40); // 40 ticks = 2 seconds
 }
 ```
 
+- **Key**: `"beam_sword"` is a unique identifier for this cooldown. Use a different key for each separate cooldown you want to track.
+
 ---
 
-## 3. getRemainingCooldown(UUID playerId, String key): double
+## 4. API Reference
 
-**What it does:**  
-Returns the number of seconds left on the cooldown. If not on cooldown, returns 0 or negative.
+### Methods
 
-**Example:**
 ```java
-double secondsLeft = CooldownUtils.getRemainingCooldown(player.getUniqueId(), "FireballAbility");
-if (secondsLeft > 0) {
-    player.sendMessage("Wait " + secondsLeft + " seconds!");
+// Check if a player is on cooldown for a specific ability/key
+boolean CooldownUtils.isOnCooldown(Player player, String key);
+
+// Set a cooldown (ticks: 20 ticks = 1 second)
+void CooldownUtils.setCooldown(Player player, String key, int ticks);
+
+// Get remaining cooldown time (in ticks)
+int CooldownUtils.getCooldown(Player player, String key);
+
+// Remove a cooldown (early reset)
+void CooldownUtils.removeCooldown(Player player, String key);
+
+// Clear all cooldowns for a player (dangerous, rarely needed)
+void CooldownUtils.clearCooldowns(Player player);
+```
+
+### Key Parameter
+
+- The `key` can be any string.  
+  Best practice: use a unique, lowercase string for each ability/item (e.g., `"ice_staff"`, `"dash_ability"`).
+
+---
+
+## 5. Advanced Patterns
+
+### Multiple Cooldowns Per Player
+
+You can set as many independent cooldowns as you want, each with its own key:
+
+```java
+CooldownUtils.setCooldown(player, "slash", 20);
+CooldownUtils.setCooldown(player, "dash", 60);
+```
+These do not interfere with each other.
+
+### Global Cooldowns
+
+If you want a cooldown to apply across all abilities for a player (rare), use a generic key like `"global"`.
+
+### Cooldown Feedback
+
+Always give players feedback when an action is on cooldown:
+
+```java
+if (CooldownUtils.isOnCooldown(player, "fireball")) {
+    int ticksLeft = CooldownUtils.getCooldown(player, "fireball");
+    player.sendMessage("§cWait " + (ticksLeft / 20.0) + "s before using this again!");
+    return;
 }
 ```
 
----
+### Removing/Resetting Cooldowns
 
-## 4. sendCooldownMessage(Player player, String key, double timeLeft)
+You can remove a cooldown early if desired (e.g., as a reward):
 
-**What it does:**  
-Sends a formatted message to the player about how many seconds are left.
-
-**Example:**
 ```java
-CooldownUtils.sendCooldownMessage(player, "FireballAbility", CooldownUtils.getRemainingCooldown(player.getUniqueId(), "FireballAbility"));
-```
-*Displays a message like: “FireballAbility is on cooldown for 7.2 more seconds!”*
-
----
-
-## 5. clearCooldowns(Player player)
-
-**What it does:**  
-Removes all cooldowns for a single player.
-
-**Example:**
-```java
-CooldownUtils.clearCooldowns(player);
+CooldownUtils.removeCooldown(player, "beam_sword");
 ```
 
 ---
 
-## 6. clearAllCooldowns()
+## 6. Troubleshooting & Notes
 
-**What it does:**  
-Removes all cooldowns for all players.
-
-**Example:**
-```java
-CooldownUtils.clearAllCooldowns();
-```
+- **Cooldowns are NOT saved on server restart** (they are in-memory only).
+- **Always use unique keys** for different abilities to avoid conflicts.
+- **Ticks:** Minecraft uses 20 ticks = 1 second.  
+  If you want a 5 second cooldown, use `100` ticks.
+- **Performance:** CooldownUtils is highly efficient and safe for frequent use.
 
 ---
 
-## 7. saveCooldowns(File file) / loadCooldowns(File file)
+## 7. See Also
 
-**What it does:**  
-Saves or loads all cooldown data to/from a file.
-
-**Example:**
-```java
-CooldownUtils.saveCooldowns(new File(plugin.getDataFolder(), "cooldowns.dat"));
-CooldownUtils.loadCooldowns(new File(plugin.getDataFolder(), "cooldowns.dat"));
-```
-
----
-
-## Usage Patterns
-
-- Use cooldowns to restrict how often an item/ability can be used.
-- Store the key as `"AbilityName"`, `"ItemName"`, etc. for clarity.
-- Always call `isOnCooldown` before triggering an ability.
-- Optionally, call `sendCooldownMessage` to provide user feedback.
+- [E | Advanced: Custom Effects in FXItems](https://github.com/Noctify0/FXItems/wiki/E-%7C-Advanced:-Custom-Effects-in-FXItems)
+- [K | Utility: ManaUtils](https://github.com/Noctify0/FXItems/wiki/K-%7C-Utility:-ManaUtils)
+- [J | Utility: EffectUtils](https://github.com/Noctify0/FXItems/wiki/J-%7C-Utility:-EffectUtils)
 
 ---
