@@ -20,5 +20,5 @@
 - [Q | FXItems API (com.noctify.API) & Making Addons](https://github.com/Noctify0/FXItems/wiki/Q-%7C-FXItems-API-(com.noctify.API)-&-Making-Addons)
 - [R | Advanced Techniques, Gotchas & FAQ](https://github.com/Noctify0/FXItems/wiki/R-%7C-Advanced-Techniques,-Gotchas-&-FAQ)
 - [S | Auto-Registration System](https://github.com/Noctify0/FXItems/wiki/S-%7C-Auto%E2%80%90Registration-System)
-- [T | Migration Guide (v1.1 → v1.2+)](https://github.com/Noctify0/FXItems/wiki/T-%7C-Migration-Guide-(v1.1-%E2%86%92-v1.2%2B))
+- [T | Migration Guide (v1.1 → v1.2+)](https://github.com/Noctify0/FXItems/wiki/T-%7C-Migration-Guide-(v1.1-%E2%86%92-v1.2-))
 - [U | Changelog](https://github.com/Noctify0/FXItems/wiki/U-%7C-Changelog)
