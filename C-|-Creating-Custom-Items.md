@@ -1,172 +1,255 @@
-# Creating Custom Items (Full Guide)
-
-This is a complete guide to making custom items with FXItems.  
-We'll cover every method you can implement, how to make advanced recipes, how to add abilities, and every registration step.
+# C | Creating Custom Items
 
 ---
 
-## Step 1: Define Your Item Class
+## Table of Contents
 
-- Place your item class in `com.noctify.Custom.ItemAttributes`.
-- Use static methods for item construction, lore, recipes, and more.
+- [1. Overview](#1-overview)
+- [2. FXItemDefinition: All Options & Parameters](#2-fxitemdefinition-all-options--parameters)
+- [3. FXItemBehavior: Custom Logic](#3-fxitembehavior-custom-logic)
+- [4. FXItemRecipe: Recipes & Crafting](#4-fxitemrecipe-recipes--crafting)
+- [5. Registering Your Item](#5-registering-your-item)
+    - [5.1 Manual Registration](#51-manual-registration)
+    - [5.2 Auto-Registration](#52-auto-registration)
+- [6. Real-World Examples](#6-real-world-examples)
+- [7. Advanced Features](#7-advanced-features)
+- [8. Troubleshooting & FAQ](#8-troubleshooting--faq)
+- [9. See Also](#9-see-also)
 
-### Example: MagicWand
+---
+
+## 1. Overview
+
+Every custom item in FXItems is defined and configured using the `FXItemDefinition` class.  
+FXItems does **not** use attribute files or YAML for items: everything is in code, with clear API options for every aspect of appearance, lore, behavior, and crafting.
+
+---
+
+## 2. FXItemDefinition: All Options & Parameters
+
+### Constructor
 
 ```java
-public class MagicWand {
-    public static ItemStack createItem() {
-        ItemStack wand = new ItemStack(Material.BLAZE_ROD);
-        ItemMeta meta = wand.getItemMeta();
-        meta.setDisplayName("§dMagic Wand");
-        meta.setLore(List.of("§7Casts powerful spells!"));
-        wand.setItemMeta(meta);
-        return wand;
-    }
+public FXItemDefinition(
+    String id,
+    String displayName,
+    Material material,
+    Rarity rarity,
+    FXItemBehavior behavior,
+    Integer customModelData,
+    boolean oneTimeCraft,
+    boolean unbreakable,
+    boolean hideFlags,
+    List<String> lore,
+    FXItemRecipe recipe
+)
+```
 
-    // Optional: Custom lore for book GUIs or display
-    public static List<String> getLore() {
-        return List.of("§7A wand crackling with arcane power.");
-    }
+### Parameter Reference
 
-    // Optional: Add a custom shaped recipe
-    public static ShapedRecipe getRecipe(Plugin plugin, NamespacedKey key) {
-        ShapedRecipe recipe = new ShapedRecipe(key, createItem());
-        recipe.shape(" S ", " B ", " R ");
-        recipe.setIngredient('S', Material.NETHER_STAR);
-        recipe.setIngredient('B', Material.BLAZE_ROD);
-        recipe.setIngredient('R', Material.REDSTONE_BLOCK);
-        return recipe;
+| Parameter         | Type                | Required | Description |
+|-------------------|---------------------|----------|-------------|
+| id                | String              | Yes      | Unique identifier for the item. Lowercase, no spaces recommended. |
+| displayName       | String              | Yes      | Name shown in-game. Supports `§` color codes. |
+| material          | Material            | Yes      | Minecraft material (`Material.DIAMOND_SWORD`, etc.). |
+| rarity            | Rarity              | No       | Enum: `COMMON`, `UNCOMMON`, `RARE`, `EPIC`, `LEGENDARY`. |
+| behavior          | FXItemBehavior      | No       | Custom logic for the item (see below). |
+| customModelData   | Integer (nullable)  | No       | For resource-pack custom models. Null for none. |
+| oneTimeCraft      | boolean             | No       | If true, only craftable once per player/server. |
+| unbreakable       | boolean             | No       | If true, item never takes durability damage. |
+| hideFlags         | boolean             | No       | If true, hides vanilla item flags in tooltip. |
+| lore              | List<String>        | No       | Tooltip text. Color codes supported. |
+| recipe            | FXItemRecipe        | No       | Crafting recipe. See below. |
+
+#### Notes:
+- Only `id`, `displayName`, and `material` are strictly required.
+- All other fields can be `null` or left as default.
+- For best practice, fill out all fields for clarity and documentation.
+
+---
+
+## 3. FXItemBehavior: Custom Logic
+
+Custom logic for items (active abilities, passives, events, etc.) is implemented by your own class that implements `FXItemBehavior`.
+
+### Example Interface
+
+```java
+public interface FXItemBehavior {
+    default void onRightClick(Player player, ItemStack item, Block block, Action action) {}
+    default void onLeftClick(Player player, ItemStack item, Block block, Action action) {}
+    default void onAttack(EntityDamageByEntityEvent event, Player player, ItemStack item) {}
+    default void onPassive(Player player, ItemStack item) {}
+    // ...extend as FXItems is updated!
+}
+```
+
+### Example Implementation
+
+```java
+public class MythrilSwordBehavior implements FXItemBehavior {
+    @Override
+    public void onRightClick(Player player, ItemStack item, Block clickedBlock, Action action) {
+        player.getWorld().strikeLightning(player.getLocation());
+        player.sendMessage("§bYou called lightning!");
     }
 }
 ```
 
-#### What does each method do?
-- `createItem()` — Constructs the ItemStack with display name, lore, etc. Used for giving/spawning the item.
-- `getLore()` — Optional, for GUIs or help pages.
-- `getRecipe()` — Returns a Bukkit Recipe object for registration.
+- **Any method not relevant** can be left unimplemented (they default to empty).
+- Many hooks are supported: right/left click, attack, damage taken, passive tick, etc.
+- See [Advanced: Custom Effects in FXItems](https://github.com/Noctify0/FXItems/wiki/E-%7C-Advanced:-Custom-Effects-in-FXItems) for more.
 
 ---
 
-## Step 2: Register Your Item
+## 4. FXItemRecipe: Recipes & Crafting
 
-In `ItemRegistry`'s `initialize(Plugin plugin)`:
+### Constructor
 
 ```java
-registerItem("MagicWand", MagicWand.class);
-addRecipe(plugin, MagicWand.class); // Uses your getRecipe() method
+public FXItemRecipe(
+    List<ItemStack> ingredients, // 9 elements, top-left to bottom-right
+    boolean shaped,
+    int outputAmount,
+    boolean enabled
+)
 ```
 
+| Parameter   | Description |
+|-------------|-------------|
+| ingredients | List of 9 ItemStacks (use `Material.AIR` for empty slot). |
+| shaped      | true = shaped, false = shapeless recipe. |
+| outputAmount| How many items produced per craft. |
+| enabled     | Enables/disables the recipe. |
+
+### Recipe Features
+- Supports custom items as ingredients (must match by displayName + material).
+- Recipes can be updated by re-registering the item.
+
 ---
 
-## Step 3: Add Custom Item Behavior (Abilities)
+## 5. Registering Your Item
 
-Place custom behaviors in `com.noctify.Custom.ItemBehavior`.
-
-### Example: Right-click to Cast Fireball (with Cooldown)
+### 5.1 Manual Registration
 
 ```java
-public class MagicWandBehavior implements Listener {
-    public MagicWandBehavior(Plugin plugin) {}
-
-    @EventHandler
-    public void onPlayerUse(PlayerInteractEvent event) {
-        Player player = event.getPlayer();
-        // Use CustomItemUtils to match the item
-        if (!CustomItemUtils.isCustomItem(event.getItem(), Material.BLAZE_ROD, "§dMagic Wand")) return;
-        // Cooldown check
-        if (CooldownUtils.isOnCooldown(player.getUniqueId(), "MagicWandAbility")) {
-            CooldownUtils.sendCooldownMessage(player, "MagicWandAbility", CooldownUtils.getRemainingCooldown(player.getUniqueId(), "MagicWandAbility"));
-            return;
-        }
-        // Ability: Launch fireball
-        player.launchProjectile(Fireball.class).setIsIncendiary(false);
-        player.sendMessage("§bYou cast a spell!");
-        CooldownUtils.setCooldown(player.getUniqueId(), "MagicWandAbility", 15.0);
-    }
-}
+Registry registry = new RegistryAPI();
+registry.registerItem("mythril_sword", mythrilSwordDefinition);
 ```
+- Place registration in your plugin's `onEnable()` or similar setup.
 
-#### Register the Behavior
+### 5.2 Auto-Registration
 
-In `ItemRegistry`:
-```java
-registerBehavior(plugin, "MagicWand", MagicWandBehavior.class);
-```
+**Recommended for large codebases.**
 
----
+1. Annotate your behavior class:
+    ```java
+    @AutoRegister
+    public class MythrilSwordBehavior implements FXItemBehavior { ... }
+    ```
 
-## Step 4: Make Legendary/One-Time Craft Items
+2. In your plugin's main class:
+    ```java
+    BehaviorAutoRegistrar.registerAll(this, "your.base.package");
+    ```
 
-You may want to allow only a single crafting per server (e.g., legendary artifacts).
-
-### Example: Register as One-Time Craft
-
-```java
-OneTimeCraftUtils.registerOneTimeItem(MagicWand.class);
-```
-
-In your crafting event listener, block crafting if `OneTimeCraftUtils.hasBeenCrafted(MagicWand.class)` is true.
+- All annotated behaviors in the package are discovered and registered.
 
 ---
 
-## Step 5: Using Utilities in Items
+## 6. Real-World Examples
 
-You can use any utility (see [Utility Class Documentation](Utility-CooldownUtils.md)) in your item abilities, such as:
-- `ManaUtils` for mana costs
-- `ProjectileUtils` for custom projectiles
-- `EffectUtils` for temporary buffs
-
----
-
-## Step 6: Testing
-
-1. Register your item. Reload/restart server.
-2. Use `/fxgive <player> MagicWand` to spawn your item.
-3. Try right-clicking and observe ability, cooldown, etc.
-
----
-
-## Advanced: Custom Model Projectiles
-
-If you have ModelEngine installed, use `ProjectileUtils.createCustomProjectile()` to launch projectiles with custom models from your item behavior.
-
----
-
-### Example: Custom Model Projectile
+### Simple Custom Sword
 
 ```java
-ProjectileUtils.createCustomProjectile(
-    plugin, 
-    player, 
-    Particle.FLAME, 
-    8, // damage
-    true, // silent
-    false, // gravity
-    1, // knockback
-    false, // pierce
-    2.5, // speed
-    20.0, // range
-    false, // explosive
-    EntityType.ARROW, 
-    true, // customModel
-    "my_model", 
-    60, // lifetime ticks
-    0 // spread
+FXItemDefinition simpleSword = new FXItemDefinition(
+    "simple_sword",
+    "§bSimple Sword",
+    Material.IRON_SWORD,
+    Rarity.UNCOMMON,
+    new SimpleSwordBehavior(),
+    null,    // customModelData
+    false,   // oneTimeCraft
+    false,   // unbreakable
+    true,    // hideFlags
+    Arrays.asList("§7A basic enchanted sword."),
+    null     // recipe
 );
 ```
-See [ProjectileUtils](Utility-EntitySizeUtils-and-ProjectileUtils.md) for details.
+
+### Sword With Advanced Recipe & Model
+
+```java
+FXItemDefinition mythrilSword = new FXItemDefinition(
+    "mythril_sword",
+    "§bMythril Sword",
+    Material.DIAMOND_SWORD,
+    Rarity.RARE,
+    new MythrilSwordBehavior(),
+    5, // customModelData (resource pack)
+    false,
+    true,
+    true,
+    Arrays.asList(
+        "§7A sword forged from mythril.",
+        "",
+        "§fRight Click: Shoots a beam!"
+    ),
+    new FXItemRecipe(
+        Arrays.asList(
+            new ItemStack(Material.AIR),
+            new ItemStack(Material.DIAMOND),
+            new ItemStack(Material.AIR),
+            new ItemStack(Material.IRON_BLOCK),
+            new ItemStack(Material.STICK),
+            new ItemStack(Material.IRON_BLOCK),
+            new ItemStack(Material.AIR),
+            new ItemStack(Material.STICK),
+            new ItemStack(Material.AIR)
+        ),
+        true, // shaped
+        1,    // outputAmount
+        true  // enabled
+    )
+);
+```
 
 ---
 
-## Full Checklist for Custom Items
+## 7. Advanced Features
 
-- [x] Item class with `createItem()`
-- [x] Optional: `getRecipe()`, `getLore()`
-- [x] Register in `ItemRegistry`
-- [x] Optional: Custom behavior in `ItemBehavior`, registered with `registerBehavior`
-- [x] (Optional) One-time crafting with `OneTimeCraftUtils`
-- [x] (Optional) Use utility classes for effects, mana, etc.
+- **Custom Model Data:** Integrate with resource packs for truly unique visuals.
+- **One-Time Craft:** Use for legendary or quest items (see [OneTimeCraftUtils](https://github.com/Noctify0/FXItems/wiki/L-%7C-Utility:-OneTimeCraftUtils)).
+- **Hide Flags:** Make tooltips clean for custom items (e.g., hide vanilla enchantments/attributes).
+- **Passives:** Use `onPassive` for effects that apply while held or in inventory.
 
 ---
 
-**Next:** [Creating Custom Foods (Complete Example)](Creating-Custom-Foods.md)
+## 8. Troubleshooting & FAQ
+
+- **"My item isn't working":**  
+  - Check that the ID is unique and matches in registration/crafting.
+  - Make sure you re-register your item after any code change.
+  - Confirm your behavior class is correct and not missing required methods.
+
+- **"Recipe isn't showing up":**
+  - Double-check ingredient order (3x3, top-left to bottom-right).
+  - Confirm that all custom ingredients are also registered items.
+
+- **"Color codes not working":**
+  - Use `§` for color codes in displayName and lore.
+
+- **"How do I change rarity colors?":**
+  - Edit `RarityLang.yml` in the plugin folder.
+
+---
+
+## 9. See Also
+
+- [B | The Registry System: Items, Foods, Commands, Events](https://github.com/Noctify0/FXItems/wiki/B-%7C-The-Registry-System:-Items,-Foods,-Commands,-Events)
+- [D | Creating Custom Foods](https://github.com/Noctify0/FXItems/wiki/D-%7C-Creating-Custom-Foods)
+- [E | Advanced: Custom Effects in FXItems](https://github.com/Noctify0/FXItems/wiki/E-%7C-Advanced:-Custom-Effects-in-FXItems)
+- [S | Auto-Registration System](https://github.com/Noctify0/FXItems/wiki/S-%7C-Auto-Registration-System)
+- [L | OneTimeCraftUtils](https://github.com/Noctify0/FXItems/wiki/L-%7C-Utility:-OneTimeCraftUtils)
+
+---
