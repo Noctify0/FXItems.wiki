@@ -1,3 +1,4 @@
+![](https://www.spigotmc.org/data/resource_icons/125/125469.jpg)
 # FXItems Wiki
 
 - [Home](https://github.com/Noctify0/FXItems/wiki/Home)
