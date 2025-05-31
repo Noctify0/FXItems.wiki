@@ -4,7 +4,7 @@
 
 ## v1.2 (Latest)
 
-**Release Date:** 2025-XX-XX
+**Release Date:** 01/06/2025
 
 ### Major Changes
 
@@ -32,7 +32,7 @@
 
 ## v1.1
 
-**Release Date:** 2024-XX-XX
+**Release Date:** 30/05/2025
 
 ### Changes
 
@@ -46,7 +46,7 @@
 
 ## v1.0 (Initial Private Builds)
 
-**Release Date:** 2024-XX-XX
+**Release Date:** 29/05/2025
 
 ### Notes
 
