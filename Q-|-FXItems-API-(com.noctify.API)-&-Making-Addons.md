@@ -1,262 +1,192 @@
-# Q | FXItems API (`com.noctify.API`) & Making Addons
+# Q | FXItems API (com.noctify.API) & Making Addons
 
 ---
 
 ## Table of Contents
 
 - [1. Overview](#1-overview)
-- [2. What is the FXItems API?](#2-what-is-the-fxitems-api)
-- [3. Registry API: Registering Items, Foods, Commands, Events](#3-registry-api-registering-items-foods-commands-events)
-- [4. Utils API: Using FXItems Utilities](#4-utils-api-using-fxitems-utilities)
-- [5. Making Addons & Integration](#5-making-addons--integration)
-- [6. API Reference: Methods and Patterns](#6-api-reference-methods-and-patterns)
-- [7. Best Practices](#7-best-practices)
-- [8. See Also](#8-see-also)
+- [2. Setup & Dependency](#2-setup--dependency)
+- [3. Using the Registry API](#3-using-the-registry-api)
+- [4. Using the Utils API](#4-using-the-utils-api)
+- [5. Registering Content Dynamically](#5-registering-content-dynamically)
+- [6. Registering Commands with Permission Levels (v1.2+)](#6-registering-commands-with-permission-levels-v12)
+- [7. Example: Minimal Addon Plugin](#7-example-minimal-addon-plugin)
+- [8. Best Practices & Gotchas](#8-best-practices--gotchas)
+- [9. See Also](#9-see-also)
 
 ---
 
 ## 1. Overview
 
-The `com.noctify.API` package exposes the primary public API for FXItems.  
-It provides **registry** and **utility** interfaces that allow you to manage custom items, foods, commands, events, and to use powerful utility methods for gameplay features.  
-This API is designed for both addon/plugin developers and advanced server scripting.
+FXItems exposes a modular API for developers to create **addons** and integrate custom content (items, foods, events, commands, utilities) into the plugin or their own plugins.  
+As of **v1.2+**, all registration and utility access is handled via `RegistryAPI` and `UtilsAPI`, and commands now support permission level control.
 
 ---
 
-## 2. What is the FXItems API?
+## 2. Setup & Dependency
 
-FXItems API consists of two main interfaces:
+- **Add FXItems as a dependency** in your plugin.yml:
 
-- **Registry API (`Registry`, `RegistryAPI`)**  
-  Lets you register and retrieve custom items, foods, commands, and events.  
-  This is the main entrypoint for adding your own content.
+  ```yaml
+  depend: [FXItems]
+  ```
 
-- **Utils API (`Utils`, `UtilsAPI`)**  
-  Provides a wide range of utilities: cooldowns, custom item checks, potion effects, mana, projectiles, entity size, teleportation, and more.
-
-Each has a concrete implementation (`RegistryAPI`, `UtilsAPI`) you instantiate and use.
+- If using Maven/Gradle, add FXItems as a dependency (see repo for details).
 
 ---
 
-## 3. Registry API: Registering Items, Foods, Commands, Events
+## 3. Using the Registry API
 
-**Interface:** `com.noctify.API.Registry`  
-**Implementation:** `RegistryAPI`
+Import the interfaces and implementations:
 
-### Registering a Custom Item
+```java
+import com.noctify.API.Registry;
+import com.noctify.API.RegistryAPI;
+```
+
+**Instantiate the registry:**
 
 ```java
 Registry registry = new RegistryAPI();
-registry.registerItem("EXAMPLE_SWORD", new FXItemDefinition(...));
 ```
 
-- `itemName` is a unique string key for the item.
-- `FXItemDefinition` defines the item's material, lore, abilities, etc.
-
-### Registering a Custom Command
+**Register a custom item:**
 
 ```java
-registry.registerCommand(plugin, "example", ExampleCommand.class);
-```
-or, for a command with default handling:
-```java
-registry.registerCommand(plugin, "simplecommand");
+registry.registerItem("MY_SWORD", new MySwordDefinition());
 ```
 
-### Registering a Custom Event
+**Register a custom food:**
 
 ```java
-registry.registerEvent(plugin, ExampleListener.class);
-```
-or
-```java
-registry.registerEvent(plugin, "CustomEventName");
+registry.registerFood("MY_FOOD", new MyFoodDefinition(), new MyFoodBehavior());
 ```
 
-### Registering a Custom Food
+**Register an event listener:**
 
 ```java
-registry.registerFood("MAGIC_BREAD", new FXFoodDefinition(...), new FXFoodBehavior(...));
+registry.registerEvent(plugin, MyJoinListener.class);
 ```
 
-### Getting a Custom Item
+**Register a command:**
 
 ```java
-ItemStack item = registry.getCustomItem("EXAMPLE_SWORD");
+registry.registerCommand(plugin, "mycommand", MyCommand.class);
 ```
 
 ---
 
-## 4. Utils API: Using FXItems Utilities
+## 4. Using the Utils API
 
-**Interface:** `com.noctify.API.Utils`  
-**Implementation:** `UtilsAPI`
-
-### Cooldown Functions
+Import and instantiate:
 
 ```java
+import com.noctify.API.Utils;
+import com.noctify.API.UtilsAPI;
+
 Utils utils = new UtilsAPI();
-utils.setCooldown(player.getUniqueId(), "ability_key", 30);
-if (utils.isOnCooldown(player.getUniqueId(), "ability_key")) {
-    double secondsLeft = utils.getRemainingCooldown(player.getUniqueId(), "ability_key");
-    utils.sendCooldownMessage(player, "Ability Name", secondsLeft);
-}
-utils.clearAllCooldowns();
 ```
 
-### Custom Item Checks
+**Examples:**
 
 ```java
-if (utils.isCustomItem(item, Material.DIAMOND_SWORD, "§aExample Sword")) {
-    // handle custom item logic
-}
-```
+// Set a cooldown
+utils.setCooldown(player.getUniqueId(), "SuperPower", 30);
 
-### Effects While Holding
+// Check if an item is a custom FXItem
+if (utils.isCustomItem(item, Material.DIAMOND_SWORD, "&aLegendary Sword")) { ... }
 
-```java
-utils.addEffectWhileHolding(player, Material.BLAZE_ROD, PotionEffectType.FIRE_RESISTANCE, 200, 1);
-// Removes all holding effects for a player:
-utils.removeEffectTask(player);
-```
-
-### Entity Size (Requires EntitySize Plugin)
-
-```java
-utils.setSize(player, 2.0f);   // Double player size
-utils.resetSize(player);       // Reset to normal size
-```
-
-### Mana System
-
-```java
-utils.initializeManaUtils(plugin);
+// Give/take mana
 utils.setMana(player, 100);
-boolean used = utils.useMana(player, 10);
-int mana = utils.getMana(player);
-```
-- Mana automatically regenerates and is displayed with an action bar.
-
-### One-Time Craft Registration
-
-```java
-utils.registerOneTimeCraft(oneTimeCraftUtils, "EXCALIBUR", excaliburItemStack);
-Map<String, OneTimeCraftUtils.OneTimeCraftItem> items = utils.getRegisteredOneTimeCraftItems();
+utils.useMana(player, 10);
 ```
 
-### Projectiles (with or without ModelEngine)
-
-```java
-utils.createCustomProjectile(
-    plugin,
-    player,
-    Particle.FLAME,
-    2,
-    true,   // gravity
-    false,  // glowing
-    1,      // knockback
-    false,  // silent
-    2.0,    // speed
-    8.0,    // damage
-    false,  // speedBasedDamage
-    EntityType.ARROW,
-    false,  // useModelEngine
-    "",     // modelId
-    60,     // despawn time (ticks)
-    0       // piercingLevel
-);
-```
-
-### Teleportation
-
-```java
-boolean success = utils.teleportPlayer(player, targetLocation, 40, true, true, true);
-```
-- Teleports the player with distance checks, sound, and particles.
+See [P | Utility: EntitySizeUtils](https://github.com/Noctify0/FXItems/wiki/P-%7C-Utility:-EntitySizeUtils) and others for full method lists.
 
 ---
 
-## 5. Making Addons & Integration
+## 5. Registering Content Dynamically
 
-You can build your own plugins/addons that **depend on FXItems**:
+You can register content at runtime (not just on startup).  
+For example, you can make an FXItems-based plugin that loads new items, commands, or events after FXItems loads, or based on config/packs.
 
-1. **Add FXItems as a dependency** in your plugin’s `plugin.yml` and build system (Maven/Gradle).
-2. **Import** `com.noctify.API.RegistryAPI` and `com.noctify.API.UtilsAPI`.
-3. **Register your content** in your plugin’s `onEnable()` or initialization method, using the APIs above.
+---
 
-### Example: Minimal Addon
+## 6. Registering Commands with Permission Levels (v1.2+)
+
+FXItems v1.2+ lets you specify **permission levels** for commands, using `PermissionLevel`:
 
 ```java
-public class MyAddon extends JavaPlugin {
+import com.noctify.Main.Registration.PermissionLevel;
+
+// Register with explicit permission level and command class
+registry.registerCommand(plugin, "mycommand", MyCommand.class, PermissionLevel.ADMIN);
+
+// Register by name (command class auto-detected), with permission level
+registry.registerCommand(plugin, "mycommand", PermissionLevel.ADMIN);
+
+// Register by class (defaults to PLAYER)
+registry.registerCommand(plugin, "mycommand", MyCommand.class); // Defaults to PLAYER
+
+// Register by name (defaults to PLAYER)
+registry.registerCommand(plugin, "mycommand"); // Defaults to PLAYER
+```
+
+**Permission Levels:**
+- `PLAYER` (default): All players can use the command.
+- `ADMIN`: Only players with the `fxitems.owner` permission can use the command.
+
+**How it works:**
+- If a command is registered with `ADMIN`, only players with the `fxitems.owner` permission node may execute it.
+- The permission check is handled by FXItems automatically.
+- You can use `PermissionUtils.getPermissionLevel(Player)` to get a player's permission level in your own logic.
+
+**Example:**
+
+```java
+if (PermissionUtils.getPermissionLevel(player) == PermissionLevel.ADMIN) {
+    // Allow admin-only features
+}
+```
+
+---
+
+## 7. Example: Minimal Addon Plugin
+
+```java
+public class FXAddon extends JavaPlugin {
     @Override
     public void onEnable() {
         Registry registry = new RegistryAPI();
         Utils utils = new UtilsAPI();
 
-        // Register a custom item, command, or event
-        registry.registerItem("MY_ITEM", new FXItemDefinition(...));
+        // Register a custom item
+        registry.registerItem("SUPER_BOW", new SuperBowDefinition());
+
+        // Register a command only admins can use
+        registry.registerCommand(this, "superadmin", SuperAdminCommand.class, PermissionLevel.ADMIN);
     }
 }
 ```
 
-### Notes
+---
 
-- You can retrieve and use all utilities (mana, cooldowns, size, projectiles, etc.) via `UtilsAPI`.
-- If your addon is providing new commands/events, register them through the API, not directly.
+## 8. Best Practices & Gotchas
+
+- **Always use the API** (`RegistryAPI`, `UtilsAPI`) to ensure compatibility.
+- **Auto-Registration:**  
+  If you place your classes in the correct `com.noctify.Custom` subpackage, they will be auto-registered at startup.
+- **Permission Levels:**  
+  Register commands with explicit permission levels for security. Use `ADMIN` for sensitive commands.
+- **Dynamic Registration:**  
+  You can register/unregister content at runtime (for reloads, packs, etc).
+- **Test permissions:**  
+  Make sure your permissions logic matches your intended access control.
 
 ---
 
-## 6. API Reference: Methods and Patterns
+## 9. See Also
 
-### Registry API (`Registry`, `RegistryAPI`)
-- `void registerItem(String itemName, FXItemDefinition itemDefinition)`
-- `ItemStack getCustomItem(String itemName)`
-- `void registerCommand(Plugin plugin, String commandName, Class<? extends CommandExecutor> commandClass)`
-- `void registerCommand(Plugin plugin, String commandName)`
-- `void registerEvent(Plugin plugin, Class<? extends Listener> eventClass)`
-- `void registerEvent(Plugin plugin, String eventName)`
-- `void registerFood(String foodName, FXFoodDefinition definition, FXFoodBehavior behavior)`
-
-### Utils API (`Utils`, `UtilsAPI`)
-- `boolean isOnCooldown(UUID playerId, String key)`
-- `double getRemainingCooldown(UUID playerId, String key)`
-- `void setCooldown(UUID playerId, String key, int seconds)`
-- `void sendCooldownMessage(Player player, String itemName, double timeLeft)`
-- `void clearAllCooldowns()`
-- `boolean isCustomItem(ItemStack item, Material material, String displayName)`
-- `void addEffectWhileHolding(Player player, Material itemMaterial, PotionEffectType effectType, int duration, int amplifier)`
-- `void removeEffectTask(Player player)`
-- `void setSize(Entity entity, float scale)`
-- `void resetSize(Entity entity)`
-- `void initializeManaUtils(Plugin plugin)`
-- `boolean useMana(Player player, int amount)`
-- `void setMana(Player player, int amount)`
-- `int getMana(Player player)`
-- `void registerOneTimeCraft(OneTimeCraftUtils instance, String name, ItemStack item)`
-- `Map<String, OneTimeCraftUtils.OneTimeCraftItem> getRegisteredOneTimeCraftItems()`
-- `void initializeProjectileUtils(Plugin plugin)`
-- `void createCustomProjectile(...)` <!-- See full signature above -->
-- `boolean teleportPlayer(Player player, Location targetLocation, int maxDistance, boolean preserveDirection, boolean playSound, boolean spawnParticles)`
-
----
-
-## 7. Best Practices
-
-- **Always use the API**, not internal maps or static fields.
-- **Check for plugin dependencies** (EntitySize, ModelEngine) before using related features.
-- **Use interface types (`Registry`, `Utils`)** for forward compatibility.
-- **Register all your custom content** in your plugin’s `onEnable()` or init routine.
-- **Test your integration** on a dev server before deploying to production.
-
----
-
-## 8. See Also
-
-- [A | Getting Started & Plugin Overview](https://github.com/Noctify0/FXItems/wiki/A-%7C-Getting-Started-&-Plugin-Overview)
 - [B | The Registry System](https://github.com/Noctify0/FXItems/wiki/B-%7C-The-Registry-System:-Items,-Foods,-Commands,-Events)
-- [All Utility Reference](https://github.com/Noctify0/FXItems/wiki)
-- [Sample Addons & Custom Content](https://github.com/Noctify0/FXItems/tree/main/src/main/java/com/noctify/Custom)
-- [Full API Source (GitHub)](https://github.com/Noctify0/FXItems/tree/main/src/main/java/com/noctify/API)
-- [FXItems README](https://github.com/Noctify0/FXItems/blob/main/README.md)
-
----
+- [S | Auto-Registration System](https://github.com/Noctify0/FXItems/wiki/S-%7C-Auto-Registration-System)
+- [U | Changelog](https://github.com/Noctify0/FXItems/wiki/U-%7C-Changelog)
