@@ -1,50 +1,94 @@
-# Utility: EntitySizeUtils
-
-`EntitySizeUtils` (requires the [EntitySize plugin](https://www.spigotmc.org/resources/entitysize.100779/)) lets you change the size of any entity in the world.
+# P | Utility: EntitySizeUtils
 
 ---
 
-## 1. setSize(Entity entity, float scale)
+## Table of Contents
 
-**What it does:**  
-Sets the entity's size multiplier (visual and collision).
+- [1. Overview](#1-overview)
+- [2. What is EntitySizeUtils?](#2-what-is-entitysizeutils)
+- [3. Basic Usage](#3-basic-usage)
+- [4. API Reference](#4-api-reference)
+- [5. Advanced Patterns](#5-advanced-patterns)
+- [6. Troubleshooting & Notes](#6-troubleshooting--notes)
+- [7. See Also](#7-see-also)
 
-**Example:**
+---
+
+## 1. Overview
+
+`EntitySizeUtils` is a utility class in FXItems for changing the size of entities or players in-game, if the EntitySize plugin is present.  
+It provides methods to set an entity's scale or reset them to their default size.
+
+---
+
+## 2. What is EntitySizeUtils?
+
+- Allows you to make entities (including players) larger or smaller.
+- Depends on the EntitySize plugin for proper operation.
+- Commonly used for abilities, effects, or custom items that change a player's visual size.
+
+---
+
+## 3. Basic Usage
+
+### Set a player's size
+
 ```java
-EntitySizeUtils.setSize(zombie, 3.0f); // Giant zombie!
+EntitySizeUtils.setSize(player, 2.0f); // Double the player's size
+```
+
+### Reset a player's size to normal
+
+```java
+EntitySizeUtils.resetSize(player);
 ```
 
 ---
 
-## 2. resetSize(Entity entity)
+## 4. API Reference
 
-**What it does:**  
-Resets the entity's scale to its default size.
-
-**Example:**
 ```java
-EntitySizeUtils.resetSize(zombie);
+/**
+ * Sets the size (scale) of an entity.
+ *
+ * @param entity The entity to resize.
+ * @param scale  The scale factor (e.g., 2.0 for double size, 0.5 for half size).
+ */
+public static void setSize(Entity entity, float scale);
+
+/**
+ * Resets an entity's size to default.
+ *
+ * @param entity The entity to reset.
+ */
+public static void resetSize(Entity entity);
 ```
 
 ---
 
-## 3. isEntitySizePluginInstalled(): boolean
+## 5. Advanced Patterns
 
-**What it does:**  
-Checks if the EntitySize plugin is loaded on the server.
-
-**Example:**
-```java
-if (EntitySizeUtils.isEntitySizePluginInstalled()) {
-    // Safe to use size manipulation
-}
-```
+- **Ability Scaling:**  
+  Use in custom item or ability logic to temporarily make players larger or smaller.
+- **Visual Effects:**  
+  Combine with particle or sound effects for dramatic transformations.
+- **Check for Plugin:**  
+  Always ensure EntitySize plugin is present before calling these methods.
 
 ---
 
-## Usage Patterns
+## 6. Troubleshooting & Notes
 
-- Make huge or tiny mobs for bosses, events, or fun.
-- Always check `isEntitySizePluginInstalled` before using to avoid errors.
+- If the EntitySize plugin is not installed, these methods may do nothing.
+- Scaling can affect hitboxes and interactions, so use carefully in PvP/PvE scenarios.
+- Resetting is important after temporary effects to avoid leaving players/entities at the wrong size.
+
+---
+
+## 7. See Also
+
+- [O | Utility: GammaUtils](https://github.com/Noctify0/FXItems/wiki/O-%7C-Utility:-GammaUtils)
+- [N | Utility: ProjectileUtils](https://github.com/Noctify0/FXItems/wiki/N-%7C-Utility:-ProjectileUtils)
+- [API: Utils](https://github.com/Noctify0/FXItems/blob/main/src/main/java/com/noctify/API/Utils.java)
 
 ---
